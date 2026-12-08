@@ -1,6 +1,7 @@
 /**
  * @name CallLayout
  * @author justbora
+ * @license MIT
  * @version 0.2.1
  * @description Screen shares in a large grid on top, everyone else in a configurable strip.
  * @source https://github.com/boratemur/Discord-Call-Layout/blob/main/betterdiscord/CallLayout.plugin.js
