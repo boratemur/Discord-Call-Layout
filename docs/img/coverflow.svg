@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" font-family="Segoe UI, Arial, sans-serif" font-size="15">
+<rect width="880" height="340" fill="#1e1f22" rx="10"/>
+<defs><filter id="b"><feGaussianBlur stdDeviation="2.5"/></filter>
+<linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#3ba55d"/><stop offset="1" stop-color="#2d7d46"/></linearGradient></defs>
+<rect x="20" y="20" width="840" height="250" rx="8" fill="#313338"/>
+<!-- far sides -->
+<g filter="url(#b)" opacity=".5"><polygon points="60,100 150,80 150,210 60,190" fill="#faa61a"/><polygon points="820,100 730,80 730,210 820,190" fill="#eb459e"/></g>
+<!-- near sides -->
+<g filter="url(#b)" opacity=".8"><polygon points="130,85 270,62 270,228 130,205" fill="#3ba55d"/><polygon points="750,85 610,62 610,228 750,205" fill="#faa61a"/></g>
+<!-- centre -->
+<rect x="250" y="40" width="380" height="214" rx="8" fill="#5865f2"/>
+<text x="440" y="152" fill="#fff" text-anchor="middle" font-size="22">Centre stream</text>
+<path d="M610 234 l-18 0 M610 234 l0 -18" stroke="#fff" stroke-width="3"/><rect x="598" y="222" width="26" height="26" rx="6" fill="#1e1f22" opacity=".6"/><path d="M606 240 l12 -12 M612 242 l8 -8" stroke="#fff" stroke-width="2"/>
+<!-- nav -->
+<rect x="28" y="125" width="40" height="56" rx="8" fill="#1e1f22" opacity=".8"/><text x="48" y="162" fill="#fff" text-anchor="middle" font-size="30">‹</text>
+<rect x="812" y="125" width="40" height="56" rx="8" fill="#1e1f22" opacity=".8"/><text x="832" y="162" fill="#fff" text-anchor="middle" font-size="30">›</text>
+<g fill="#dbdee1"><text x="440" y="298" text-anchor="middle">Mouse wheel · ‹ › buttons · click a side tile to bring it to the centre</text>
+<text x="440" y="322" text-anchor="middle" fill="#949ba4" font-size="13">Drag the corner grip to resize the centre stream (20–200%)</text></g>
+</svg>
