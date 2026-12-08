@@ -15,3 +15,6 @@ graphify-out/
 .env.*
 *.pem
 *.key
+
+# Yerel test botları (repoya dahil değil)
+testbots/

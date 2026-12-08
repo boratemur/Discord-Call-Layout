@@ -1,8 +1,10 @@
 /**
  * @name CallLayout
- * @author local
+ * @author justbora
  * @version 0.2.0
  * @description Screen shares in a large grid on top, everyone else in a configurable strip.
+ * @source https://github.com/boratemur/Discord-Call-Layout/blob/main/betterdiscord/CallLayout.plugin.js
+ * @website https://github.com/boratemur/Discord-Call-Layout
  */
 
 const NAME = "CallLayout";
@@ -16,6 +18,8 @@ function log(...args) {
         try { return JSON.stringify(a); } catch { return String(a); }
     }).join(" "));
 }
+const DEBUG = false; // set to true to log progress (start, scan attempts, layout decisions); errors are always logged
+function debug(...args) { if (DEBUG) log(...args); }
 const ASPECT = 16 / 9;
 
 const CSS = `
@@ -97,7 +101,7 @@ module.exports = class CallLayout {
 
     // ---- lifecycle ----
     start() {
-        log(TAG, "start", location.hostname);
+        debug(TAG, "start", location.hostname);
         BdApi.DOM.addStyle(NAME, CSS);
         this.attempts = 0;
         // the call UI is lazy-loaded; only look while in a call, and stop once patched
@@ -107,7 +111,7 @@ module.exports = class CallLayout {
                 this.attempts++;
                 const found = discover();
                 if (!found) {
-                    if (this.attempts === 1 || this.attempts % 10 === 0) log(TAG, "call UI not loaded yet, attempt", this.attempts);
+                    if (this.attempts === 1 || this.attempts % 10 === 0) debug(TAG, "call UI not loaded yet, attempt", this.attempts);
                     return;
                 }
                 clearInterval(this.timer);
@@ -161,7 +165,7 @@ module.exports = class CallLayout {
         const Tile = tile.mod[tile.key];
         const Original = grid.mod[grid.key];
         const desc = Object.getOwnPropertyDescriptor(grid.mod, grid.key);
-        log(TAG, "found grid/tile", { gridKey: grid.key, tileKey: tile.key, configurable: desc?.configurable });
+        debug(TAG, "found grid/tile", { gridKey: grid.key, tileKey: tile.key, configurable: desc?.configurable });
 
         const plugin = this;
         const h = React.createElement;
@@ -363,7 +367,7 @@ module.exports = class CallLayout {
             try {
                 handle = !!(plugin.settings.enabled && props.inCall && props.participants?.some(isBig));
                 const key = `${handle}|${props.participants?.map(p => p.type).join(",")}`;
-                if (key !== lastKey) { lastKey = key; log(TAG, "handle:", handle, "types:", props.participants?.map(p => p.type)); }
+                if (key !== lastKey) { lastKey = key; debug(TAG, "handle:", handle, "types:", props.participants?.map(p => p.type)); }
             } catch (e) { log(TAG, "ERROR", e); }
             // dev only: `BdApi.Plugins.get("CallLayout").instance.debugDup = 2` shows extra copies of the first stream (never saved)
             if (handle && plugin.debugDup) { const first = props.participants.find(isBig); props = { ...props, participants: [...props.participants, ...Array.from({ length: plugin.debugDup }, (_, i) => ({ ...first, id: first.id + "#dup" + i }))] }; }
@@ -376,7 +380,7 @@ module.exports = class CallLayout {
             // Discord only picks up the swapped component on its next render; a resize event makes it render now
             const rerender = () => setTimeout(() => window.dispatchEvent(new Event("resize")), 50);
             this.restore = () => { Object.defineProperty(grid.mod, grid.key, desc); rerender(); };
-            log(TAG, "patched OK");
+            debug(TAG, "patched OK");
             rerender();
         } catch (e) {
             log(TAG, "ERROR", "could not redefine export", e);
