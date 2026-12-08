@@ -2,7 +2,7 @@
  * @name CallLayout
  * @author justbora
  * @license MIT
- * @version 0.2.3
+ * @version 0.2.4
  * @description Screen shares in a large grid on top, everyone else in a configurable strip.
  * @source https://github.com/boratemur/Discord-Call-Layout/blob/main/betterdiscord/CallLayout.plugin.js
  * @website https://github.com/boratemur/Discord-Call-Layout
@@ -29,7 +29,7 @@ const CSS = `
 .cl-pos-top { flex-direction:column-reverse; }
 .cl-pos-right { flex-direction:row; }
 .cl-pos-left { flex-direction:row-reverse; }
-.cl-main { flex:1 1 0; position:relative; min-width:0; min-height:0; overflow:hidden; contain:size; }
+.cl-main { flex:1 1 0; position:relative; min-width:0; min-height:0; overflow:hidden; container-type:size; }
 .cl-streams { display:grid; align-items:center; justify-content:center; align-content:center; gap:8px; position:absolute; inset:0; }
 .cl-strip { flex:0 0 auto; display:flex; gap:8px; align-items:center; justify-content:center; overflow:auto; scrollbar-width:thin; }
 .cl-pos-top .cl-strip, .cl-pos-bottom .cl-strip { flex-direction:row; max-width:100%; }
@@ -41,14 +41,27 @@ const CSS = `
 .cl-pos-left .cl-handle, .cl-pos-right .cl-handle { cursor:ew-resize; }
 .cl-gear { position:absolute; top:60px; right:12px; z-index:20; width:32px; height:32px; border-radius:8px; border:0; cursor:pointer; background:rgba(30,31,34,.85); color:#dbdee1; font-size:18px; line-height:32px; opacity:.35; transition:opacity .15s; }
 .cl-root:hover .cl-gear, .cl-gear.cl-on { opacity:1; }
-.cl-panel { position:absolute; top:98px; right:12px; z-index:20; width:250px; padding:12px; border-radius:8px; background:rgba(30,31,34,.96); color:#dbdee1; font-size:13px; box-shadow:0 4px 16px rgba(0,0,0,.5); }
-.cl-panel label { display:block; margin-top:8px; }
-.cl-panel .cl-row { display:flex; justify-content:space-between; }
-.cl-panel input[type=range] { width:100%; margin:4px 0 0; }
-.cl-panel .cl-pos { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
-.cl-panel .cl-pos button { flex:1 1 40%; }
-.cl-panel button { flex:1; padding:4px 0; border:0; border-radius:4px; cursor:pointer; background:#4e5058; color:#fff; }
-.cl-panel button.cl-sel { background:#5865f2; }
+.cl-gear, .cl-bypass { position:absolute; top:60px; z-index:20; height:32px; border-radius:10px; border:1px solid rgba(255,255,255,.08); cursor:pointer; background:rgba(30,31,34,.8); backdrop-filter:blur(8px); color:#dbdee1; font:600 12px/30px inherit; opacity:.4; transition:opacity .15s, background .15s; }
+.cl-gear { right:12px; width:32px; font-size:17px; line-height:30px; padding:0; }
+.cl-bypass { right:52px; width:32px; padding:0; }
+.cl-root:hover .cl-gear, .cl-root:hover .cl-bypass, .cl-gear.cl-on { opacity:1; }
+.cl-gear:hover, .cl-bypass:hover { background:rgba(88,101,242,.85); }
+.cl-bypass-float { display:flex; align-items:center; gap:6px; width:auto; padding:0 12px; position:fixed; top:64px; right:16px; z-index:1000; }
+.cl-panel { position:absolute; top:98px; right:12px; z-index:20; width:290px; max-height:calc(100% - 120px); overflow:auto; scrollbar-width:thin; padding:14px; border-radius:14px; border:1px solid rgba(255,255,255,.08); background:rgba(30,31,34,.92); backdrop-filter:blur(14px); color:#dbdee1; font-size:13px; box-shadow:0 8px 32px rgba(0,0,0,.55); }
+.cl-panel-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; font-size:15px; font-weight:700; color:#fff; }
+.cl-sec { margin:14px 0 6px; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#949ba4; }
+.cl-panel label { display:block; margin-top:10px; }
+.cl-panel .cl-row { display:flex; justify-content:space-between; color:#b5bac1; }
+.cl-panel .cl-row b { color:#fff; font-weight:600; }
+.cl-panel input[type=range] { width:100%; margin:6px 0 0; accent-color:#5865f2; cursor:pointer; }
+.cl-seg { display:grid; grid-template-columns:repeat(2,1fr); gap:2px; padding:2px; border-radius:10px; background:#111214; }
+.cl-seg button, .cl-panel .cl-btn { padding:6px 4px; border:0; border-radius:8px; cursor:pointer; background:transparent; color:#b5bac1; font:inherit; transition:background .15s, color .15s; }
+.cl-seg button:hover { color:#fff; background:#2b2d31; }
+.cl-seg button.cl-sel { background:#5865f2; color:#fff; }
+.cl-panel .cl-btn { background:#2b2d31; color:#dbdee1; }
+.cl-panel .cl-btn:hover { background:#3a3c43; }
+.cl-panel .cl-btn.cl-sel { background:#da373c; color:#fff; }
+.cl-panel .cl-reset { width:100%; margin-top:14px; }
 .cl-coverflow { position:absolute; inset:0; perspective:1800px; /* keep equal to COVER_PERSPECTIVE */ overflow:hidden; }
 .cl-tile.cl-cf-item { position:absolute; left:50%; top:50%; transition:transform .45s ease, opacity .45s ease, filter .45s ease; border-radius:8px; overflow:hidden; will-change:transform; }
 .cl-cf-cover { position:absolute; inset:0; z-index:5; cursor:pointer; }
@@ -95,7 +108,7 @@ function discover() {
 
 module.exports = class CallLayout {
     constructor() {
-        this.settings = { enabled: true, stripPosition: "bottom", arrangement: "auto", stripSize: 130, streamScale: 100, gap: 8, coverSide: 50, coverBlur: 3, ...BdApi.Data.load(NAME, "settings") };
+        this.settings = { enabled: true, bypass: false, stripPosition: "bottom", arrangement: "auto", stripSize: 130, streamScale: 100, gap: 8, coverSide: 50, coverBlur: 3, ...BdApi.Data.load(NAME, "settings") };
         this.listeners = new Set();
         this.restore = null;
     }
@@ -140,6 +153,7 @@ module.exports = class CallLayout {
         return BdApi.UI.buildSettingsPanel({
             settings: [
                 { type: "switch", id: "enabled", name: "Enabled", note: "Large screen share grid with a participant strip", value: s.enabled },
+                { type: "switch", id: "bypass", name: "Bypass", note: "Temporarily show Discord's default call grid (also available as a button in the call)", value: s.bypass },
                 {
                     type: "dropdown", id: "stripPosition", name: "Strip position", value: s.stripPosition,
                     options: [
@@ -210,13 +224,16 @@ module.exports = class CallLayout {
             return { width: Math.max(0, Math.floor(best.width)), cols: best.cols };
         }
 
+        const powerIcon = style => h("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round", style },
+            h("path", { d: "M12 3v9" }), h("path", { d: "M6.4 6.6a8 8 0 1 0 11.2 0" }));
+
         function Layout(props) {
             const { stripPosition, stripSize, streamScale, gap, arrangement, coverSide, coverBlur } = useSettings();
             const clampTo = (v, [lo, hi]) => Math.min(hi, Math.max(lo, Number(v) || 0));
             const sideScale = clampTo(coverSide, COVER_RANGES.coverSide) / 100;
             const blurPx = clampTo(coverBlur, COVER_RANGES.coverBlur);
             const [open, setOpen] = React.useState(false);
-            const rootRef = React.useRef(null);
+            const [rootRef, rootSize] = useSize();
             const [mainRef, main] = useSize();
             // Discord's call container may not shrink with the window, which would push our area (and half the stream) off screen;
             // so the root is also capped to what is left of the window below/right of its own top-left corner
@@ -243,6 +260,9 @@ module.exports = class CallLayout {
             const coverBase = Math.floor(bestLayout(1, main.width * (big.length > 1 ? 0.72 : 1), main.height, gap, "auto").width);
             const coverWidth = Math.floor(coverBase * scale);
             const bigWidth = Math.floor(fit.width * scale);
+            // the same fit as a CSS expression, so tiles follow the window instantly instead of waiting for the JS measurement
+            const rows = Math.max(1, Math.ceil(big.length / fit.cols));
+            const bigCss = `calc(min((100cqw - ${gap * (fit.cols - 1)}px) / ${fit.cols}, (100cqh - ${gap * (rows - 1)}px) / ${rows} * ${ASPECT}) * ${scale})`;
             // neighbour spacing: tucked half behind the centre tile, but never further out than the container allows
             // (the tilted tile's nearer edge is magnified by the perspective, so it is measured exactly)
             // the tilted tile's nearer edge is magnified by the perspective, so the scale is reduced until that (tallest) edge is exactly sideScale of the centre tile
@@ -259,9 +279,14 @@ module.exports = class CallLayout {
                 lastWheel.current = now;
                 go(e.deltaY > 0 ? 1 : -1);
             };
-            const stripTileWidth = Math.round(stripSize * ASPECT);
+            // the participant tiles may never take more than ~60% of the room along the strip's cross axis, nor be wider than the window
+            const vertical = stripPosition === "top" || stripPosition === "bottom";
+            const stripMax = rootSize.width > 0 && rootSize.height > 0
+                ? Math.max(40, Math.floor(vertical ? Math.min(rootSize.height * 0.6 - gap, rootSize.width / ASPECT) : rootSize.width * 0.5 / ASPECT))
+                : Infinity;
+            const stripTileWidth = Math.round(Math.min(stripSize, stripMax) * ASPECT);
 
-            const renderTile = (p, width) => h("div", { key: p.id, className: "cl-tile", style: { width, aspectRatio: "16 / 9" } },
+            const renderTile = (p, width, cssWidth = width) => h("div", { key: p.id, className: "cl-tile", style: { width: cssWidth, aspectRatio: "16 / 9" } },
                 h(Tile, {
                     participant: p, channel: props.channel, inCall: props.inCall, popoutType: props.popoutType, width,
                     onClick: props.onClick, onDoubleClick: props.onDoubleClick, onContextMenu: props.onContextMenu
@@ -315,23 +340,32 @@ module.exports = class CallLayout {
             };
 
             const slider = (id, label, min, max, unit) => h("label", { key: id },
-                h("div", { className: "cl-row" }, h("span", null, label), h("span", null, `${plugin.settings[id]}${unit}`)),
+                h("div", { className: "cl-row" }, h("span", null, label), h("b", null, `${plugin.settings[id]}${unit}`)),
                 h("input", { type: "range", min, max, value: plugin.settings[id], onChange: e => plugin.update(id, Number(e.target.value)) }));
+            const seg = (id, current, options) => h("div", { className: "cl-seg" }, options.map(([v, t]) =>
+                h("button", { key: v, className: current === v ? "cl-sel" : "", onClick: () => plugin.update(id, v) }, t)));
+            const sec = t => h("div", { className: "cl-sec", lang: "en" }, t) // lang=en: with Discord in Turkish, uppercase i becomes a dotted İ;
+            const defaults = { stripPosition: "bottom", arrangement: "auto", stripSize: 130, streamScale: 100, gap: 8, coverSide: 50, coverBlur: 3 };
 
             const panel = open && h("div", { className: "cl-panel", onMouseDown: e => e.stopPropagation(), onClick: e => e.stopPropagation(), onDoubleClick: e => e.stopPropagation() },
-                slider("stripSize", "Participant tile size", 40, 400, "px"),
-                slider("streamScale", arrangement === "coverflow" ? "Center stream size" : "Stream size", 20, arrangement === "coverflow" ? COVER_MAX_SCALE * 100 : 100, "%"),
+                h("div", { className: "cl-panel-head" }, "CallLayout",
+                    h("button", { className: "cl-btn", title: "Show Discord's default grid", onClick: () => plugin.update("bypass", true) }, "Bypass")),
+                sec("Arrangement"),
+                seg("arrangement", arrangement, [["auto", "Auto"], ["side", "Side by side"], ["stacked", "Stacked"], ["coverflow", "3D Coverflow"]]),
+                sec("Participants"),
+                seg("stripPosition", stripPosition, [["bottom", "Bottom"], ["top", "Top"], ["left", "Left"], ["right", "Right"]]),
+                slider("stripSize", "Tile size", 40, 400, "px"),
+                sec("Streams"),
+                slider("streamScale", arrangement === "coverflow" ? "Centre stream size" : "Stream size", 20, arrangement === "coverflow" ? COVER_MAX_SCALE * 100 : 100, "%"),
                 slider("gap", "Spacing", 0, 32, "px"),
-                arrangement === "coverflow" && slider("coverSide", "Side tile size (of centre)", COVER_RANGES.coverSide[0], COVER_RANGES.coverSide[1], "%"),
-                arrangement === "coverflow" && slider("coverBlur", "Coverflow: side blur", COVER_RANGES.coverBlur[0], COVER_RANGES.coverBlur[1], "px"),
-                h("label", null, "Stream arrangement"),
-                h("div", { className: "cl-pos" }, [["auto", "Auto"], ["side", "Side by side"], ["stacked", "Stacked"], ["coverflow", "3D Coverflow"]].map(([v, t]) =>
-                    h("button", { key: v, className: arrangement === v ? "cl-sel" : "", onClick: () => plugin.update("arrangement", v) }, t))),
-                h("label", null, "Participant position"),
-                h("div", { className: "cl-pos" }, [["bottom", "Bottom"], ["top", "Top"], ["left", "Left"], ["right", "Right"]].map(([v, t]) =>
-                    h("button", { key: v, className: stripPosition === v ? "cl-sel" : "", onClick: () => plugin.update("stripPosition", v) }, t))));
+                arrangement === "coverflow" && sec("Coverflow"),
+                arrangement === "coverflow" && slider("coverSide", "Side tile size", COVER_RANGES.coverSide[0], COVER_RANGES.coverSide[1], "%"),
+                arrangement === "coverflow" && slider("coverBlur", "Side blur", COVER_RANGES.coverBlur[0], COVER_RANGES.coverBlur[1], "px"),
+                h("button", { className: "cl-btn cl-reset", onClick: () => { Object.entries(defaults).forEach(([k, v]) => plugin.settings[k] = v); plugin.update("gap", defaults.gap); } }, "Reset to defaults"));
 
             return h("div", { className: `cl-root cl-pos-${stripPosition}`, style: { gap, ...cap }, ref: rootRef },
+                h("button", { className: "cl-bypass", title: "Turn CallLayout off (show Discord's default grid)", onMouseDown: e => e.stopPropagation(), onClick: e => { e.stopPropagation(); plugin.update("bypass", true); } },
+                    powerIcon({ display: "block", margin: "0 auto" })),
                 h("button", { className: `cl-gear${open ? " cl-on" : ""}`, title: "Call layout sizes", onMouseDown: e => e.stopPropagation(), onClick: e => { e.stopPropagation(); setOpen(o => !o); } }, "⚙"),
                 panel,
                 h("div", { className: "cl-main", ref: mainRef },
@@ -363,7 +397,7 @@ module.exports = class CallLayout {
                             }),
                             big.length > 1 && h("button", { className: "cl-cf-nav cl-cf-prev", onClick: () => go(-1) }, "‹"),
                             big.length > 1 && h("button", { className: "cl-cf-nav cl-cf-next", onClick: () => go(1) }, "›"))
-                        : h("div", { className: "cl-streams", style: { gap, gridTemplateColumns: `repeat(${fit.cols}, ${bigWidth}px)` } }, bigWidth > 0 && big.map(p => renderTile(p, bigWidth)))),
+                        : h("div", { className: "cl-streams", style: { gap, gridTemplateColumns: `repeat(${fit.cols}, ${bigCss})` } }, bigWidth > 0 && big.map(p => renderTile(p, bigWidth, bigCss)))),
                 small.length > 0 && h("div", { className: "cl-handle", onPointerDown: onHandleDown }),
                 small.length > 0 && h("div", { className: "cl-strip", style: { gap } }, small.map(p => renderTile(p, stripTileWidth))));
         }
@@ -379,14 +413,17 @@ module.exports = class CallLayout {
         let lastKey = "";
         function Wrapper(props) {
             useSettings(); // re-render when a setting changes, so e.g. the Enabled switch applies immediately
-            let handle = false;
+            let handle = false, bypassed = false;
             try {
-                handle = !!(plugin.settings.enabled && props.inCall && props.participants?.some(isBig));
+                const eligible = !!(plugin.settings.enabled && props.inCall && props.participants?.some(isBig));
+                handle = eligible && !plugin.settings.bypass;
+                bypassed = eligible && plugin.settings.bypass;
                 const key = `${handle}|${props.participants?.map(p => p.type).join(",")}`;
                 if (key !== lastKey) { lastKey = key; debug(TAG, "handle:", handle, "types:", props.participants?.map(p => p.type)); }
             } catch (e) { log(TAG, "ERROR", e); }
             // dev only: `BdApi.Plugins.get("CallLayout").instance.debugDup = 2` shows extra copies of the first stream (never saved)
             if (handle && plugin.debugDup) { const first = props.participants.find(isBig); props = { ...props, participants: [...props.participants, ...Array.from({ length: plugin.debugDup }, (_, i) => ({ ...first, id: first.id + "#dup" + i }))] }; }
+            if (bypassed) return h(React.Fragment, null, h(Original, props), h("button", { className: "cl-bypass cl-bypass-float", style: { opacity: 1 }, title: "Back to CallLayout", onClick: () => plugin.update("bypass", false) }, powerIcon({ flex: "none" }), "CallLayout"));
             return handle ? h(Boundary, props) : h(Original, props);
         }
         Wrapper.displayName = "CallLayoutGrid";
