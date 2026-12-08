@@ -101,3 +101,7 @@ Works on Discord Stable and PTB.
 - Relies on Discord's internal component structure, so a Discord update can break it until the
   detection is adjusted.
 - BetterDiscord and client mods are against Discord's Terms of Service. Use at your own risk.
+
+## License
+
+[MIT](LICENSE)
