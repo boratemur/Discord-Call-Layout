@@ -1,0 +1,17 @@
+# Discord'dan indirilen bundle'lar (proprietary kod, 38MB)
+_research/
+
+# Bağımlılıklar
+node_modules/
+
+# Yerel araç çıktıları
+graphify-out/
+.claude/
+
+# Yedekler ve gizli bilgiler
+*.bak
+*.log
+.env
+.env.*
+*.pem
+*.key
