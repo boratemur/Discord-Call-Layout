@@ -2,7 +2,7 @@
  * @name CallLayout
  * @author justbora
  * @license MIT
- * @version 0.2.2
+ * @version 0.2.3
  * @description Screen shares in a large grid on top, everyone else in a configurable strip.
  * @source https://github.com/boratemur/Discord-Call-Layout/blob/main/betterdiscord/CallLayout.plugin.js
  * @website https://github.com/boratemur/Discord-Call-Layout
@@ -218,6 +218,21 @@ module.exports = class CallLayout {
             const [open, setOpen] = React.useState(false);
             const rootRef = React.useRef(null);
             const [mainRef, main] = useSize();
+            // Discord's call container may not shrink with the window, which would push our area (and half the stream) off screen;
+            // so the root is also capped to what is left of the window below/right of its own top-left corner
+            const [cap, setCap] = React.useState({});
+            React.useLayoutEffect(() => {
+                const measure = () => {
+                    const el = rootRef.current;
+                    if (!el) return;
+                    const r = el.getBoundingClientRect();
+                    const next = { maxHeight: Math.max(0, Math.floor(window.innerHeight - r.top)), maxWidth: Math.max(0, Math.floor(window.innerWidth - r.left)) };
+                    setCap(p => p.maxHeight === next.maxHeight && p.maxWidth === next.maxWidth ? p : next);
+                };
+                measure();
+                window.addEventListener("resize", measure);
+                return () => window.removeEventListener("resize", measure);
+            }, []);
             const big = props.participants.filter(isBig);
             const small = props.participants.filter(p => !isBig(p));
             const cover = arrangement === "coverflow";
@@ -316,7 +331,7 @@ module.exports = class CallLayout {
                 h("div", { className: "cl-pos" }, [["bottom", "Bottom"], ["top", "Top"], ["left", "Left"], ["right", "Right"]].map(([v, t]) =>
                     h("button", { key: v, className: stripPosition === v ? "cl-sel" : "", onClick: () => plugin.update("stripPosition", v) }, t))));
 
-            return h("div", { className: `cl-root cl-pos-${stripPosition}`, style: { gap }, ref: rootRef },
+            return h("div", { className: `cl-root cl-pos-${stripPosition}`, style: { gap, ...cap }, ref: rootRef },
                 h("button", { className: `cl-gear${open ? " cl-on" : ""}`, title: "Call layout sizes", onMouseDown: e => e.stopPropagation(), onClick: e => { e.stopPropagation(); setOpen(o => !o); } }, "⚙"),
                 panel,
                 h("div", { className: "cl-main", ref: mainRef },
