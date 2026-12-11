@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/img/logo.svg" width="96" alt="CallLayout logo"></p>
+
 # CallLayout – Plugin Showcase
 
 A [BetterDiscord](https://betterdiscord.app) plugin that rearranges Discord voice calls:
@@ -15,8 +17,9 @@ No more tiny streams surrounded by huge avatar tiles.
 | **Big streams, small people** | Streams (and activities) fill the main area, participants sit in a separate strip. |
 | **4 strip positions** | Bottom, top, left or right. |
 | **4 stream arrangements** | Auto, side by side, stacked, or a 3D coverflow carousel. |
+| **Cinema mode** | For shows and movies: participants become round bubbles on top of the stream, with names and a green speaking ring. |
 | **Live adjustable** | Gear button inside the call, or the normal BetterDiscord settings page. |
-| **Drag to resize** | Drag the bar above the strip, or the corner grip of the centre stream. |
+| **Drag to resize** | Drag the bar above the strip, or the corner grip of the stream(s) in every arrangement. |
 | **Safe by design** | If the custom layout ever throws, it falls back to Discord's default grid. |
 
 ---
@@ -51,10 +54,33 @@ like a music-player cover carousel.
 - Drag the **corner grip** of the centre stream to resize it from 20% up to 200%.
 - Side tile size (20–100%) and side blur (0–12 px) are adjustable.
 
+## Cinema mode
+
+Watching a show or movie? Turn on **Cinema mode** and the participant strip disappears: the stream fills the
+whole area and everyone becomes a small **round bubble** on top of it, like Discord's own overlay.
+
+![Cinema mode](docs/img/cinema.svg)
+
+- Pick the **corner** (top/bottom, left/right) with the icon buttons, and the **bubble size** (32–160 px).
+- The **name** sits next to each bubble; whoever is **speaking** gets a green ring and a green name tag.
+- Too many people for the column? The last slot becomes **+N**; click it to show everyone, click **−** to collapse again.
+  While collapsed, the people who are speaking are kept at the front.
+- The small **eye** button next to the bubbles (or *Hide bubbles* in the panel) hides them completely.
+- With Cinema mode on, the panel swaps the participant strip settings for the cinema ones:
+
+![Settings panel with Cinema mode on](docs/img/settings-panel-cinema.svg)
+
+- The full settings are also in their own window: BetterDiscord settings → CallLayout → *Cinema settings*.
+
 ## In-call settings panel
 
 Hover the call view and a **⚙** button appears in the top-right corner. It opens a panel with the
 same options as the plugin settings, so you can tune the layout without leaving the call.
+Positions and arrangements are picked with small icons, the sections are separated by lines, and
+**Reset to defaults** at the bottom restores every layout setting.
+
+The round power button next to the **⚙** switches CallLayout off (Discord's default grid); while it is off,
+the CallLayout **logo** in the top-right corner brings it back.
 
 ![In-call settings panel](docs/img/settings-panel.svg)
 
@@ -72,6 +98,10 @@ same options as the plugin settings, so you can tune the layout without leaving 
 | Coverflow: side tile size | 20–100% | 50 |
 | Coverflow: side blur | 0–12 px | 3 |
 | Spacing between tiles | 0–32 px | 8 |
+| Cinema mode | on / off | off |
+| Cinema: bubble corner | top left, top right, bottom left, bottom right | bottom right |
+| Cinema: bubble size | 32–160 px | 64 |
+| Cinema: hide bubbles | on / off | off |
 
 Settings are saved through BetterDiscord and persist between sessions.
 

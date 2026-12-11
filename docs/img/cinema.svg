@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<rect width="880" height="250" fill="#1e1f22" rx="10"/>
+<g transform="translate(20,20)"><rect width="410" height="170" rx="6" fill="#313338"/>
+<rect x="10" y="10" width="390" height="150" rx="5" fill="#5865f2"/><text x="205" y="90" fill="#fff" text-anchor="middle">Screen share</text>
+<circle cx="385.5" cy="145" r="7" fill="#1e1f22" fill-opacity=".8"/><path d="M381.5 145s1.6-3 4-3 4 3 4 3-1.6 3-4 3-4-3-4-3z" fill="none" stroke="#dbdee1" stroke-width="1"/><circle cx="385.5" cy="145" r="1.1" fill="#dbdee1"/>
+<circle cx="377.0" cy="118.0" r="14.0" fill="#4e5058" stroke="#ffffff" stroke-opacity=".18" stroke-width="1.5"/><circle cx="377.0" cy="115.5" r="4.2" fill="#9aa0aa"/><path d="M369.3 126.7a7.7 6.3 0 0 1 15.4 0z" fill="#9aa0aa"/>
+<rect x="318.0" y="110.0" width="38.0" height="16" rx="8" fill="#1e1f22" fill-opacity=".8"/><text x="337.0" y="121.6" fill="#fff" text-anchor="middle" font-size="10.5" font-weight="600">Liam</text>
+<circle cx="377.0" cy="82.0" r="17.5" fill="#23a55a" opacity=".28"/><circle cx="377.0" cy="82.0" r="14.0" fill="#4e5058" stroke="#23a55a" stroke-width="2.5"/><circle cx="377.0" cy="79.5" r="4.2" fill="#9aa0aa"/><path d="M369.3 90.7a7.7 6.3 0 0 1 15.4 0z" fill="#9aa0aa"/>
+<rect x="318.0" y="74.0" width="38.0" height="16" rx="8" fill="#23a55a" fill-opacity=".92"/><text x="337.0" y="85.6" fill="#fff" text-anchor="middle" font-size="10.5" font-weight="600">Emma</text>
+<circle cx="377.0" cy="46.0" r="14.0" fill="#4e5058" stroke="#ffffff" stroke-opacity=".18" stroke-width="1.5"/><circle cx="377.0" cy="43.5" r="4.2" fill="#9aa0aa"/><path d="M369.3 54.7a7.7 6.3 0 0 1 15.4 0z" fill="#9aa0aa"/>
+<rect x="318.0" y="38.0" width="38.0" height="16" rx="8" fill="#1e1f22" fill-opacity=".8"/><text x="337.0" y="49.6" fill="#fff" text-anchor="middle" font-size="10.5" font-weight="600">Noah</text>
+</g>
+<text x="225" y="222" fill="#dbdee1" text-anchor="middle">Cinema mode: round bubbles, the speaker lights up green</text>
+<g transform="translate(450,20)"><rect width="410" height="170" rx="6" fill="#313338"/>
+<rect x="10" y="10" width="390" height="150" rx="5" fill="#5865f2"/><text x="205" y="90" fill="#fff" text-anchor="middle">Screen share</text>
+<circle cx="385.5" cy="145" r="7" fill="#1e1f22" fill-opacity=".8"/><path d="M381.5 145s1.6-3 4-3 4 3 4 3-1.6 3-4 3-4-3-4-3z" fill="none" stroke="#dbdee1" stroke-width="1"/><circle cx="385.5" cy="145" r="1.1" fill="#dbdee1"/>
+<circle cx="377.0" cy="118.0" r="14.0" fill="#4e5058" stroke="#ffffff" stroke-opacity=".18" stroke-width="1.5"/><circle cx="377.0" cy="115.5" r="4.2" fill="#9aa0aa"/><path d="M369.3 126.7a7.7 6.3 0 0 1 15.4 0z" fill="#9aa0aa"/>
+<rect x="318.0" y="110.0" width="38.0" height="16" rx="8" fill="#1e1f22" fill-opacity=".8"/><text x="337.0" y="121.6" fill="#fff" text-anchor="middle" font-size="10.5" font-weight="600">Liam</text>
+<circle cx="377.0" cy="82.0" r="17.5" fill="#23a55a" opacity=".28"/><circle cx="377.0" cy="82.0" r="14.0" fill="#4e5058" stroke="#23a55a" stroke-width="2.5"/><circle cx="377.0" cy="79.5" r="4.2" fill="#9aa0aa"/><path d="M369.3 90.7a7.7 6.3 0 0 1 15.4 0z" fill="#9aa0aa"/>
+<rect x="318.0" y="74.0" width="38.0" height="16" rx="8" fill="#23a55a" fill-opacity=".92"/><text x="337.0" y="85.6" fill="#fff" text-anchor="middle" font-size="10.5" font-weight="600">Emma</text>
+<circle cx="377.0" cy="46.0" r="15.0" fill="#1e1f22" fill-opacity=".85"/><text x="377.0" y="50.0" fill="#fff" text-anchor="middle" font-weight="700" font-size="11">+5</text>
+</g>
+<text x="655" y="222" fill="#dbdee1" text-anchor="middle">Too many people: the rest collapse into “+N”</text>
+</svg>

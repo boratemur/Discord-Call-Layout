@@ -10,8 +10,10 @@ and moves everyone else into a compact, configurable strip.
 - Streams fill the main area, participants sit in a separate strip
 - Strip on the bottom, top, left or right
 - Stream arrangement: auto, side by side, stacked, or a **3D coverflow** carousel
-- Drag to resize the strip and the centre stream
-- In-call **⚙** panel plus normal BetterDiscord settings
+- **Cinema mode** for shows and movies: participants as round bubbles over the stream, with names, a green speaking ring, a **+N** overflow and a hide button
+- Drag to resize the strip and the streams (corner grip in every arrangement)
+- In-call **⚙** panel with icon pickers and *Reset to defaults*, plus normal BetterDiscord settings
+- CallLayout logo button to switch back on after bypassing it
 - Falls back to Discord's default grid if anything goes wrong
 
 See the [README](README.md) for illustrations of every layout and the full settings reference.
